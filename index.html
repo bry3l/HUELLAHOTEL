@@ -25,11 +25,11 @@
             --surface-subtle: #f8f6f3;
             --border: #e2d4bc;
             --card: #ffffff;
-            --card-hover: rgba(255, 255, 255, 0.8);
-            --soft-shadow: 0 25px 50px -12px rgba(42, 40, 37, 0.15);
-            --card-shadow: 0 10px 30px -5px rgba(42, 40, 37, 0.06);
+            --card-hover: rgba(255, 255, 255, 0.9);
+            --soft-shadow: 0 25px 50px -12px rgba(42, 40, 37, 0.1);
+            --card-shadow: 0 10px 30px -5px rgba(42, 40, 37, 0.05);
             --transition: all 0.3s ease;
-            --blur-factor: blur(20px);
+            --blur-factor: blur(12px);
         }
 
         [data-theme="dark"] {
@@ -42,10 +42,10 @@
             --surface: #2a2825;
             --surface-subtle: #3d3a36;
             --border: #4a434d;
-            --card: rgba(42, 40, 37, 0.8);
-            --card-hover: rgba(42, 40, 37, 0.9);
-            --soft-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            --card-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.3);
+            --card: rgba(42, 40, 37, 0.9);
+            --card-hover: rgba(42, 40, 37, 0.95);
+            --soft-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+            --card-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.25);
             --transition: all 0.3s ease;
         }
 
@@ -101,8 +101,8 @@
         /* Glass cards */
         .glass-card {
             background: var(--card);
-            backdrop-filter: var(--blur-factor, blur-md);
-            -webkit-backdrop-filter: var(--blur-factor, blur-md);
+            backdrop-filter: var(--blur-factor, blur-sm);
+            -webkit-backdrop-filter: var(--blur-factor, blur-sm);
             border: 1px solid var(--border, rgba(255,255,255,0.3));
         }
 
@@ -152,7 +152,7 @@
         /* Toast */
         .toast {
             background: var(--card);
-            backdrop-filter: var(--blur-factor);
+            backdrop-filter: var(--blur-factor, blur-sm);
             border: 1px solid var(--border);
         }
 
@@ -161,6 +161,9 @@
             * {
                 transition: none !important;
                 animation: none !important;
+            }
+            .glass-card {
+                backdrop-filter: blur(12px) !important;
             }
         }
     </style>
