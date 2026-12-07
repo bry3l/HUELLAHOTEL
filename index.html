@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HuellaHotel | Hospedaje Boutique y Cuidado de Mascotas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Fraunces para calidez editorial -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Glassmorphism CSS -->
+    <style>
+        :root {
+            --bg: #faf9f6;
+            --bg-subtle: #f0eef2;
+            --fg: #2a2825;
+            --muted: #6b5d67;
+            --accent: #d96236;
+            --accent-hover: #be4d24;
+            --surface: #ffffff;
+            --surface-subtle: #f8f6f3;
+            --border: #e2d4bc;
+            --card: #ffffff;
+            --card-hover: rgba(255, 255, 255, 0.8);
+            --soft-shadow: 0 25px 50px -12px rgba(42, 40, 37, 0.15);
+            --card-shadow: 0 10px 30px -5px rgba(42, 40, 37, 0.06);
+            --transition: all 0.3s ease;
+            --blur-factor: blur(20px);
+        }
+
+        [data-theme="dark"] {
+            --bg: #1c1b19;
+            --bg-subtle: #2a2825;
+            --fg: #f5f0ec;
+            --muted: #a89eaa;
+            --accent: #f59e0b;
+            --accent-hover: #d97706;
+            --surface: #2a2825;
+            --surface-subtle: #3d3a36;
+            --border: #4a434d;
+            --card: rgba(42, 40, 37, 0.8);
+            --card-hover: rgba(42, 40, 37, 0.9);
+            --soft-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --card-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.3);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-serif {
+            font-family: 'Fraunces', serif;
+        }
+
+        /* Glassmorphism navigation */
+        .navbar {
+            background: var(--card);
+            backdrop-filter: var(--blur-factor, blur-md);
+            -webkit-backdrop-filter: var(--blur-factor, blur-md);
+            border-bottom: 1px solid var(--border, rgba(255,255,255,0.2));
+        }
+
+        .nav-link {
+            position: relative;
+            color: var(--muted);
+            transition: var(--transition);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: var(--transition);
+        }
+
+        .nav-link:hover {
+            color: var(--fg);
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Glass cards */
+        .glass-card {
+            background: var(--card);
+            backdrop-filter: var(--blur-factor, blur-md);
+            -webkit-backdrop-filter: var(--blur-factor, blur-md);
+            border: 1px solid var(--border, rgba(255,255,255,0.3));
+        }
+
+        .glass-card:hover {
+            --card-hover: rgba(255, 255, 255, 0.95);
+            border-color: var(--accent);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            transition: var(--transition);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -10px rgba(217, 98, 54, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--fg);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Inputs */
+        .input-field {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent, rgba(217, 98, 54, 0.15));
+        }
+
+        /* Toast */
+        .toast {
+            background: var(--card);
+            backdrop-filter: var(--blur-factor);
+            border: 1px solid var(--border);
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+                animation: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-bg text-fg min-h-screen">
+
+    <!-- Contenedor de Notificaciones Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Barra de Navegación -->
+    <header class="sticky top-0 z-40 bg-cream-50/90 backdrop-blur var(--blur-factor) border-b border-cream-200 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-2.5 group">
+                    <div class="w-10 h-10 rounded-2xl bg-terracotta-500 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+                        <i class="ph-fill ph-paw-print text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="font-serif font-bold text-2xl tracking-tight text-charcoal-900">Huella<span class="text-terracotta-500">Hotel</span></span>
+                        <span class="block text-[10px] uppercase tracking-widest text-sage-600 font-semibold -mt-1">Resort & Spa Mascotas</span>
+                    </div>
+                </a>
+
+                <!-- Enlaces Desktop -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-charcoal-700">
+                    <a href="#servicios" class="nav-link">Servicios y Suites</a>
+                    <a href="#como-funciona" class="nav-link">Cómo funciona</a>
+                    <a href="#testimonios" class="nav-link">Testimonios</a>
+                </nav>
+
+                <!-- Botones de Acción -->
+                <div class="flex items-center gap-3">
+                    <button onclick="openMyBookingsModal()" aria-label="Mis Reservas" class="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sage-100 hover:bg-sage-200 text-sage-700 font-semibold text-sm transition-colors">
+                        <i class="ph-bold ph-calendar-check text-lg"></i>
+                        <span class="hidden sm:inline">Mis Reservas</span>
+                        <span id="bookings-badge" class="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-sage-600 rounded-full">0</span>
+                    </button>
+
+                    <button onclick="openBookingModal()" aria-label="Reservar ahora" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-semibold text-sm shadow-warm transition-all active:scale-95">
+                        <span>Reservar ahora</span>
+                        <i class="ph-bold ph-arrow-right"></i>
+                    </button>
+
+                    <!-- Botón Menú Móvil -->
+                    <button onclick="toggleMobileMenu()" aria-label="Abrir menú" class="md:hidden p-2.5 rounded-xl text-charcoal-700 hover:bg-cream-200">
+                        <i id="mobile-menu-icon" class="ph-bold ph-list text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sección Hero -->
+    <section class="relative pt-10 pb-20 lg:pt-16 lg:pb-28 overflow-hidden">
+        <!-- Elementos decorativos orgánicos -->
+        <div class="absolute top-0 right-0 -translate-y-12 translate-x-1/4 w-96 h-96 bg-sage-100 rounded-full blur-3xl opacity-70 pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 translate-y-1/4 -translate-x-1/4 w-96 h-96 bg-terracotta-100 rounded-full blur-3xl opacity-70 pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid lg:grid-cols-12 gap-12 items-center">
+                <!-- Texto Principal -->
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sage-100 text-sage-700 text-xs font-bold tracking-wide uppercase">
+                        <i class="ph-fill ph-shield-check text-base"></i>
+                        Cuidado certificado 24/7 con cámaras en vivo
+                    </div>
+                    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-charcoal-900 leading-[1.12]">
+                        Un segundo hogar lleno de <span class="text-terracotta-500 underline decoration-terracotta-200 decoration-4 underline-offset-4">amor y juegos</span> para tu mejor amigo.
+                    </h1>
+                    <p class="text-lg text-charcoal-700 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        Olvídate de las jaulas frías. En <strong>HuellaHotel</strong> ofrecemos suites privadas libre de estrés, jardines amplios, atención veterinaria permanente y reportes diarios con fotos y video.
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+                        <button onclick="openBookingModal()" class="px-7 py-4 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-base shadow-warm transition-all flex items-center gap-2.5">
+                            <i class="ph-fill ph-calendar-plus text-xl"></i>
+                            Agendar Estadía
+                        </button>
+                        <a href="#servicios" class="px-7 py-4 rounded-2xl bg-white hover:bg-cream-100 text-charcoal-800 border border-cream-300 font-bold text-base transition-all flex items-center gap-2">
+                            Explorar Suites
+                        </a>
+                    </div>
+                    <!-- Prueba social rápida -->
+                    <div class="pt-4 flex items-center justify-center lg:justify-start gap-6 text-sm text-charcoal-700">
+                        <div class="flex -space-x-2.5">
+                            <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=100&q=80" alt="Perro feliz" class="w-10 h-10 rounded-full object-cover border-2 border-white">
+                            <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=100&q=80" alt="Gato feliz" class="w-10 h-10 rounded-full object-cover border-2 border-white">
+                            <img src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=100&q=80" alt="Mascota" class="w-10 h-10 rounded-full object-cover border-2 border-white">
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-1 text-amber-500">
+                                <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                                <span class="font-bold text-charcoal-900 ml-1">4.9/5</span>
+                            </div>
+                            <p class="text-xs text-charcoal-700">+1,400 huéspedes peludos felices</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Imagen Hero con Tarjeta Flotante -->
+                <div class="lg:col-span-5 relative">
+                    <div class="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white aspect-[4/4.3]">
+                        <img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=900&q=85"
+                             alt="Perros jugando felices en jardín"
+                             aria-label="Hero section image: dogs playing in garden">
+                        <div class="absolute inset-0 bg-gradient-to-t from-charcoal-900/50 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-5 left-5 right-5 bg-white/95 backdrop-blur-md p-4 rounded-2xl shadow-lg flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-xl bg-sage-100 text-sage-600 flex items-center justify-center">
+                                    <i class="ph-fill ph-video-camera text-2xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-sage-600 uppercase">En vivo ahora</p>
+                                    <p class="text-sm font-bold text-charcoal-900">Jardín Botánico & Zona de Juegos</p>
+                                </div>
+                            </div>
+                            <span class="flex h-3 w-3 relative">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Buscador / Filtro Rápido Interactivo -->
+            <div class="mt-12 lg:mt-16 bg-white rounded-3xl p-5 sm:p-7 glass-card shadow-soft border border-cream-200">
+                <form id="quick-search-form" onsubmit="handleQuickSearch(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                    <!-- Tipo de Mascota -->
+                    <div>
+                        <label for="qs-pet-type" class="block text-xs font-bold uppercase tracking-wider text-charcoal-700 mb-2">
+                            <i class="ph-bold ph-paw-print text-terracotta-500 mr-1"></i> Tipo de Mascota
+                        </label>
+                        <select id="qs-pet-type" class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-cream-300 text-charcoal-900 font-medium focus:outline-none focus:ring-2 focus:ring-terracotta-400">
+                            <option value="all">Todas las mascotas</option>
+                            <option value="Perro">Perro 🐕</option>
+                            <option value="Gato">Gato 🐈</option>
+                            <option value="Otro">Otro (Conejo, Hurón) 🐇</option>
+                        </select>
+                    </div>
+
+                    <!-- Tipo de Servicio -->
+                    <div>
+                        <label for="qs-service" class="block text-xs font-bold uppercase tracking-wider text-charcoal-700 mb-2">
+                            <i class="ph-bold ph-sparkle text-terracotta-500 mr-1"></i> Servicio
+                        </label>
+                        <select id="qs-service" class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-cream-300 text-charcoal-900 font-medium focus:outline-none focus:ring-2 focus:ring-terracotta-400">
+                            <option value="all">Todos los servicios</option>
+                            <option value="hospedaje">Hospedaje Nocturno</option>
+                            <option value="guarderia">Guardería de Día</option>
+                            <option value="spa">Spa & Grooming</option>
+                            <option value="paseos">Paseos Personalizados</option>
+                        </select>
+                    </div>
+
+                    <!-- Fecha de Entrada -->
+                    <div>
+                        <label for="qs-checkin" class="block text-xs font-bold uppercase tracking-wider text-charcoal-700 mb-2">
+                            <i class="ph-bold ph-calendar text-terracotta-500 mr-1"></i> Check-in
+                        </label>
+                        <input type="date" id="qs-checkin" class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-cream-300 text-charcoal-900 font-medium focus:outline-none focus:ring-2 focus:ring-terracotta-400">
+                    </div>
+
+                    <!-- Fecha de Salida -->
+                    <div>
+                        <label for="qs-checkout" class="block text-xs font-bold uppercase tracking-wider text-charcoal-700 mb-2">
+                            <i class="ph-bold ph-calendar-check text-terracotta-500 mr-1"></i> Check-out
+                        </label>
+                        <input type="date" id="qs-checkout" class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-cream-300 text-charcoal-900 font-medium focus:outline-none focus:ring-2 focus:ring-terracotta-400">
+                    </div>
+
+                    <!-- Botón Buscar -->
+                    <div>
+                        <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                            <i class="ph-bold ph-magnifying-glass text-lg"></i>
+                            Buscar Disponibilidad
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección de Servicios y Suites -->
+    <section id="servicios" class="py-20 bg-cream-100/70 border-y border-cream-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+                <div>
+                    <span class="text-terracotta-500 font-bold text-sm uppercase tracking-wider">Alojamiento & Bienestar</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal-900 mt-1">Nuestras Suites y Servicios</h2>
+                    <p class="text-charcoal-700 mt-2 max-w-2xl">Espacios climatizados, música relajante y atención personalizada adaptada a la personalidad y energía de cada huésped.</p>
+                </div>
+
+                <!-- Filtros por categoría -->
+                <div class="flex flex-wrap gap-2" id="service-filters">
+                    <button onclick="filterServices('all')" aria-label="Ver todos los planes" class="filter-btn active px-4 py-2 rounded-xl text-sm font-semibold bg-charcoal-900 text-white transition-all">Todos</button>
+                    <button onclick="filterServices('hospedaje')" aria-label="Filtrar hospedaje" data-filter="hospedaje" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-charcoal-700 hover:bg-cream-200 border border-cream-300 transition-all">Hospedaje</button>
+                    <button onclick="filterServices('guarderia')" aria-label="Filtrar guardería" data-filter="guarderia" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-charcoal-700 hover:bg-cream-200 border border-cream-300 transition-all">Guardería</button>
+                    <button onclick="filterServices('spa')" aria-label="Filtrar spa y paseos" data-filter="spa" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-charcoal-700 hover:bg-cream-200 border border-cream-300 transition-all">Spa & Paseos</button>
+                </div>
+            </div>
+
+            <!-- Grid de Tarjetas de Servicios/Suites (Renderizado dinámico desde JS) -->
+            <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Las tarjetas se insertan vía JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Cómo Funciona -->
+    <section id="como-funciona" class="py-20 bg-cream-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <span class="text-sage-600 font-bold text-sm uppercase tracking-wider">Proceso Simple y Seguro</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal-900 mt-1">¿Cómo funciona HuellaHotel?</h2>
+                <p class="text-charcoal-700 mt-3">Diseñamos una experiencia sin estrés tanto para ti como para tu mascota en solo 3 pasos.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 relative">
+                <!-- Paso 1 -->
+                <div class="glass-card p-8 rounded-3xl border border-cream-200 shadow-soft relative">
+                    <div class="w-14 h-14 rounded-2xl bg-terracotta-100 text-terracotta-600 font-serif font-bold text-2xl flex items-center justify-center mb-6">1</div>
+                    <h3 class="text-xl font-bold text-charcoal-900 mb-3">Elige su Suite o Plan</h3>
+                    <p class="text-charcoal-700 text-sm leading-relaxed">Selecciona el tipo de alojamiento o cuidado ideal según el tamaño, especie y gustos de tu mascota. Añade extras como spa o transporte.</p>
+                </div>
+
+                <!-- Paso 2 -->
+                <div class="glass-card p-8 rounded-3xl border border-cream-200 shadow-soft relative">
+                    <div class="w-14 h-14 rounded-2xl bg-sage-100 text-sage-600 font-serif font-bold text-2xl flex items-center justify-center mb-6">2</div>
+                    <h3 class="text-xl font-bold text-charcoal-900 mb-3">Check-in Personalizado</h3>
+                    <p class="text-charcoal-700 text-sm leading-relaxed">Registramos sus rutinas de alimentación, alergias o medicamentos. Nuestro equipo veterinario realiza una breve revisión de bienvenida.</p>
+                </div>
+
+                <!-- Paso 3 -->
+                <div class="glass-card p-8 rounded-3xl border border-cream-200 shadow-soft relative">
+                    <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 font-serif font-bold text-2xl flex items-center justify-center mb-6">3</div>
+                    <h3 class="text-xl font-bold text-charcoal-900 mb-3">Disfruta y Monitorea 24/7</h3>
+                    <p class="text-charcoal-700 text-sm leading-relaxed">Recibe fotos, videos diarios y accede a las cámaras de su suite desde tu teléfono mientras viajas con total tranquilidad.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Testimonios con Filtro por Mascota -->
+    <section id="testimonios" class="py-20 bg-sage-50 border-t border-sage-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+                <div>
+                    <span class="text-sage-600 font-bold text-sm uppercase tracking-wider">Comunidad HuellaHotel</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal-900 mt-1">Historias de Dueños Felices</h2>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="filterTestimonials('all')" class="test-filter-btn active px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-sage-600 text-white transition-all" data-pet="all">Todos</button>
+                    <button onclick="filterTestimonials('Perro')" class="test-filter-btn px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-white text-charcoal-700 border border-sage-200 hover:bg-sage-100 transition-all" data-pet="Perro">Perros 🐕</button>
+                    <button onclick="filterTestimonials('Gato')" class="test-filter-btn px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-white text-charcoal-700 border border-sage-200 hover:bg-sage-100 transition-all" data-pet="Gato">Gatos 🐈</button>
+                </div>
+            </div>
+
+            <div id="testimonials-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Testimonios renderizados dinámicamente -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-charcoal-900 text-cream-200 py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-10 border-b border-charcoal-700">
+                <div class="col-span-1 md:col-span-2 space-y-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-terracotta-500 text-white flex items-center justify-center">
+                            <i class="ph-fill ph-paw-print text-xl"></i>
+                        </div>
+                        <span class="font-serif font-bold text-2xl text-white">Huella<span class="text-terracotta-400">Hotel</span></span>
+                    </div>
+                    <p class="text-sm text-cream-300 max-w-md leading-relaxed">
+                        El primer hotel boutique y centro de bienestar integral para mascotas. Amor, seguridad veterinaria y naturaleza en un mismo lugar.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-4">Contacto</h4>
+                    <ul class="space-y-2 text-sm text-cream-300">
+                        <li><i class="ph-fill ph-map-pin text-terracotta-400 mr-2"></i>Av. Los Jardines 450, Valle Verde</li>
+                        <li><i class="ph-fill ph-phone text-terracotta-400 mr-2"></i>+593 99 845 2100</li>
+                        <li><i class="ph-fill ph-envelope text-terracotta-400 mr-2"></i>hola@huellahotel.com</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-4">Horarios</h4>
+                    <ul class="space-y-2 text-sm text-cream-300">
+                        <li>Check-in / Check-out: 7:00 AM - 9:00 PM</li>
+                        <li>Cuidado y Vigilancia: 24 horas / 365 días</li>
+                        <li>Urgencias Veterinarias: 24/7</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-8 flex flex-col sm:flex-row justify-between items-center text-xs text-cream-300 gap-4">
+                <p>&copy; 2026 HuellaHotel Resort & Spa. Todos los derechos reservados.</p>
+                <p>Hecho con amor por los animales 🐾</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         MODAL 1: FORMULARIO DE RESERVA INTERACTIVO
+    ====================================================================== -->
+    <div id="booking-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-charcoal-900/60 backdrop-blur-sm p-4 sm:p-6">
+        <div class="min-h-full flex items-center justify-center">
+            <div class="glass-card w-full max-w-4xl rounded-3xl shadow-2xl border border-cream-200 overflow-hidden my-8 animate-fade-in">
+                <!-- Cabecera Modal -->
+                <div class="bg-white px-6 py-5 border-b border-cream-200 flex justify-between items-center">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-terracotta-100 text-terracotta-600 flex items-center justify-center">
+                            <i class="ph-fill ph-calendar-heart text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-serif text-xl font-bold text-charcoal-900">Completar Reserva</h3>
+                            <p class="text-xs text-charcoal-700">Cálculo automático y confirmación inmediata</p>
+                        </div>
+                    </div>
+                    <button onclick="closeBookingModal()" aria-label="Cerrar modal" class="p-2 rounded-xl text-charcoal-700 hover:bg-cream-100 transition-colors">
+                        <i class="ph-bold ph-x text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Cuerpo del Formulario -->
+                <form id="booking-form" onsubmit="submitBooking(event)" class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Columna Izquierda: Datos -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <!-- Paso A: Plan y Fechas -->
+                        <div class="glass-card p-5 rounded-2xl border border-cream-200 space-y-4">
+                            <h4 class="font-bold text-sm uppercase tracking-wider text-sage-700 flex items-center gap-2">
+                                <i class="ph-fill ph-house-line"></i> 1. Servicio y Fechas
+                            </h4>
+                            <div>
+                                <label for="bk-service" class="block text-xs font-bold text-charcoal-700 mb-1.5">Suite o Servicio Seleccionado *</label>
+                                <select id="bk-service" required onchange="recalculateTotal()" class="input-field w-full px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm font-semibold text-charcoal-900 focus:ring-2 focus:ring-terracotta-400 outline-none">
+                                    <!-- Se llena dinámicamente con los servicios -->
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="bk-checkin" class="block text-xs font-bold text-charcoal-700 mb-1.5">Fecha Check-in *</label>
+                                    <input type="date" id="bk-checkin" required onchange="recalculateTotal()" class="input-field w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm font-medium focus:ring-2 focus:ring-terracotta-400 outline-none">
+                                </div>
+                                <div>
+                                    <label for="bk-checkout" class="block text-xs font-bold text-charcoal-700 mb-1.5">Fecha Check-out *</label>
+                                    <input type="date" id="bk-checkout" required onchange="recalculateTotal()" class="input-field w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm font-medium focus:ring-2 focus:ring-terracotta-400 outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paso B: Datos de la Mascota -->
+                        <div class="glass-card p-5 rounded-2xl border border-cream-200 space-y-4">
+                            <h4 class="font-bold text-sm uppercase tracking-wider text-sage-700 flex items-center gap-2">
+                                <i class="ph-fill ph-paw-print"></i> 2. Perfil del Huésped Peludo
+                            </h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="bk-pet-name" class="block text-xs font-bold text-charcoal-700 mb-1.5">Nombre de la Mascota *</label>
+                                    <input type="text" id="bk-pet-name" required placeholder="Ej. Max, Luna, Simba" class="input-field w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm focus:ring-2 focus:ring-terracotta-400 outline-none">
+                                </div>
+                                <div>
+                                    <label for="bk-pet-species" class="block text-xs font-bold text-charcoal-700 mb-1.5">Especie *</label>
+                                    <select id="bk-pet-species" required class="input-field w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm font-medium focus:ring-2 focus:ring-terracotta-400 outline-none">
+                                        <option value="Perro">Perro 🐕</option>
+                                        <option value="Gato">Gato 🐈</option>
+                                        <option value="Otro">Otro 🐇</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="bk-pet-breed" class="block text-xs font-bold text-charcoal-700 mb-1.5">Raza</label>
+                                    <input type="text" id="bk-pet-breed" placeholder="Ej. Golden Retriever, Mestizo" class="input-field w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm focus:ring-2 focus:ring-terracotta-400 outline-none">
+                                </div>
+                                <div>
+                                    <label for="bk-pet-size" class="block text-xs font-bold text-charcoal-700 mb-1.5">Tamaño *</label>
+                                    <select id="bk-pet-size" required class="input-field w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm font-medium focus:ring-2 focus:ring-terracotta-400 outline-none">
+                                        <option value="Pequeño (hasta 10kg)">Pequeño (hasta 10kg)</option>
+                                        <option value="Mediano (10 - 25kg)">Mediano (10 - 25kg)</option>
+                                        <option value="Grande (+25kg)">Grande (+25kg)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="bk-pet-notes" class="block text-xs font-bold text-charcoal-700 mb-1.5">Necesidades Especiales, Alergias o Dieta</label>
+                                <textarea id="bk-pet-notes" rows="2" placeholder="Ej. Alérgico al pollo, toma vitamina por la mañana, le gusta dormir con su manta..." class="input-field w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-300 text-sm focus:ring-2 focus:ring-terracotta-400 outline-none"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Paso C: Datos del Dueño -->
+                        <div class="glass-card p-5 rounded-2xl border border-cream-200 space-y-4">
+                            <h4 class="font-bold text-sm uppercase tracking-wider text-sage-700 flex items-center gap-2">
+                                <i class="ph-fill ph-user-circle"></i> 3. Datos del Responsable
+                            </h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label for="bk-owner-name" class="block text-xs font-bold text-charcoal-700 mb-1.5">Tu Nombre *</label>
+                                    <input type="text" id="bk-owner-name" required placeholder="Nombre completo" class="input-field w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm focus:ring-2 focus:ring-terracotta-400 outline-none">
+                                </div>
+                                <div>
+                                    <label for="bk-owner-phone" class="block text-xs font-bold text-charcoal-700 mb-1.5">Teléfono / WhatsApp *</label>
+                                    <input type="tel" id="bk-owner-phone" required placeholder="+593 99..." class="input-field w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm focus:ring-2 focus:ring-terracotta-400 outline-none">
+                                </div>
+                                <div>
+                                    <label for="bk-owner-email" class="block text-xs font-bold text-charcoal-700 mb-1.5">Correo Electrónico *</label>
+                                    <input type="email" id="bk-owner-email" required placeholder="tu@correo.com" class="input-field w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm focus:ring-2 focus:ring-terracotta-400 outline-none">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Columna Derecha: Extras y Resumen Financiero en Tiempo Real -->
+                    <div class="lg:col-span-5 flex flex-col justify-between space-y-6">
+                        <div class="space-y-6">
+                            <!-- Extras Opcionales -->
+                            <div class="glass-card p-5 rounded-2xl border border-cream-200 space-y-3">
+                                <h4 class="font-bold text-sm uppercase tracking-wider text-terracotta-600 flex items-center gap-2">
+                                    <i class="ph-fill ph-sparkle"></i> Mimos Extra (Opcionales)
+                                </h4>
+                                <label class="flex items-start gap-3 p-3 rounded-xl bg-cream-50 hover:bg-cream-100 cursor-pointer border border-cream-200 transition-colors">
+                                    <input type="checkbox" value="18" data-name="Baño Relajante & Aromaterapia" onchange="recalculateTotal()" class="extra-checkbox mt-1 w-4 h-4 accent-terracotta-500 rounded" aria-label="Baño Relajante & Aromaterapia">
+                                    <div class="flex-1 text-sm">
+                                        <div class="flex justify-between font-bold text-charcoal-900">
+                                            <span>Baño Relajante & Spa</span>
+                                            <span class="text-terracotta-600">+$18</span>
+                                        </div>
+                                        <p class="text-xs text-charcoal-700">Shampoo hipoalergénico, cepillado y masaje.</p>
+                                    </div>
+                                </label>
+
+                                <label class="flex items-start gap-3 p-3 rounded-xl bg-cream-50 hover:bg-cream-100 cursor-pointer border border-cream-200 transition-colors">
+                                    <input type="checkbox" value="25" data-name="Sesión Entrenamiento Positivo" onchange="recalculateTotal()" class="extra-checkbox mt-1 w-4 h-4 accent-terracotta-500 rounded" aria-label="Sesión Entrenamiento Positivo">
+                                    <div class="flex-1 text-sm">
+                                        <div class="flex justify-between font-bold text-charcoal-900">
+                                            <span>Entrenamiento Básico</span>
+                                            <span class="text-terracotta-600">+$25</span>
+                                        </div>
+                                        <p class="text-xs text-charcoal-700">Refuerzo de obediencia y juegos mentales.</p>
+                                    </div>
+                                </label>
+
+                                <label class="flex items-start gap-3 p-3 rounded-xl bg-cream-50 hover:bg-cream-100 cursor-pointer border border-cream-200 transition-colors">
+                                    <input type="checkbox" value="15" data-name="Transporte Pet-Taxi Puerta a Puerta" onchange="recalculateTotal()" class="extra-checkbox mt-1 w-4 h-4 accent-terracotta-500 rounded" aria-label="Transporte Pet-Taxi Puerta a Puerta">
+                                    <div class="flex-1 text-sm">
+                                        <div class="flex justify-between font-bold text-charcoal-900">
+                                            <span>Transporte Puerta a Puerta</span>
+                                            <span class="text-terracotta-600">+$15</span>
+                                        </div>
+                                        <p class="text-xs text-charcoal-700">Recogida y entrega segura en vehículo climatizado.</p>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <!-- Tarjeta de Resumen de Precio -->
+                            <div class="glass-card bg-sage-700 text-white p-6 rounded-2xl shadow-lg space-y-4">
+                                <h4 class="font-serif text-lg font-bold border-b border-sage-600 pb-3">Resumen de Estadía</h4>
+                                <div class="space-y-2 text-sm text-sage-100">
+                                    <div class="flex justify-between">
+                                        <span id="summary-plan-label">Plan seleccionado</span>
+                                        <span id="summary-unit-price" class="font-semibold">$0 / día</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>Duración calculada</span>
+                                        <span id="summary-days" class="font-semibold">1 noche / día</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>Subtotal alojamiento</span>
+                                        <span id="summary-subtotal" class="font-semibold">$0.00</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>Servicios extra</span>
+                                        <span id="summary-extras" class="font-semibold">$0.00</span>
+                                    </div>
+                                </div>
+                                <div class="border-t border-sage-500 pt-4 flex justify-between items-baseline">
+                                    <span class="text-base font-bold">Total Estimado</span>
+                                    <span id="summary-total" class="font-serif text-3xl font-bold text-cream-50">$0.00</span>
+                                </div>
+                                <p class="text-[11px] text-sage-200 flex items-center gap-1.5">
+                                    <i class="ph-fill ph-shield-check text-base"></i> Incluye seguro veterinario durante toda la estadía.
+                                </p>
+                            </div>
+                        </div>
+
+                        <button onclick="submitBooking(e)" aria-label="Confirmar reserva" class="w-full py-4 px-6 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-base shadow-warm transition-all flex items-center justify-center gap-2 active:scale-95">
+                            <i class="ph-bold ph-check-circle text-xl"></i>
+                            Confirmar Reserva Ahora
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: PANEL "MIS RESERVAS" (Con persistencia localStorage)
+    ====================================================================== -->
+    <div id="my-bookings-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-charcoal-900/60 backdrop-blur-sm p-4 sm:p-6">
+        <div class="min-h-full flex items-center justify-center">
+            <div class="glass-card w-full max-w-3xl rounded-3xl shadow-2xl border border-cream-200 overflow-hidden my-8">
+                <!-- Cabecera -->
+                <div class="bg-white px-6 py-5 border-b border-cream-200 flex justify-between items-center">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center">
+                            <i class="ph-fill ph-calendar-check text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-serif text-xl font-bold text-charcoal-900">Mis Reservas</h3>
+                            <p class="text-xs text-charcoal-700">Gestiona las estadías próximas de tus mascotas</p>
+                        </div>
+                    </div>
+                    <button onclick="closeMyBookingsModal()" aria-label="Cerrar mis reservas" class="p-2 rounded-xl text-charcoal-700 hover:bg-cream-100 transition-colors" title="Cerrar mis reservas">
+                        <span class="sr-only">Cerrar mis reservas</span>
+                        <i class="ph-bold ph-x text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Lista de Reservas -->
+                <div id="bookings-list-container" class="p-6 max-h-[65vh] overflow-y-auto space-y-4">
+                    <!-- Contenido dinámico -->
+                </div>
+
+                <!-- Pie del modal -->
+                <div class="bg-white px-6 py-4 border-t border-cream-200 flex justify-between items-center">
+                    <span class="text-xs text-charcoal-700">Guardado automáticamente en tu navegador</span>
+                    <button onclick="closeMyBookingsModal(); openBookingModal();" class="px-5 py-2.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-sm font-bold transition-colors">
+                        + Nueva Reserva
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT: DATOS, LÓGICA DE CÁLCULO, FILTROS Y LOCALSTORAGE
+    ====================================================================== -->
+    <script>
+        // 1. Catálogo de Servicios y Suites
+        const SERVICES_DATA = [
+            {
+                id: 'suite-jardin',
+                category: 'hospedaje',
+                petTypes: ['Perro'],
+                badge: 'Más Popular',
+                title: 'Suite Jardín Privado',
+                subtitle: 'Ideal para perros sociables y activos',
+                price: 38,
+                unit: 'noche',
+                image: 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=800&q=80',
+                fallback: 'https://placehold.co/600x400/E1EBE4/365241?text=Suite+Jardin',
+                features: [
+                    'Cama ortopédica y acceso a patio privado',
+                    'Cámara web HD 24/7 desde tu celular',
+                    '3 paseos diarios + juegos en grupo supervisados',
+                    'Alimentación personalizada y reportes diarios'
+                ]
+            },
+            {
+                id: 'villa-felina',
+                category: 'hospedaje',
+                petTypes: ['Gato'],
+                badge: '100% Libre de Perros',
+                title: 'Villa Felina Zen',
+                subtitle: 'Suites verticales en ala exclusiva silenciosa',
+                price: 32,
+                unit: 'noche',
+                image: 'https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?auto=format&fit=crop&w=800&q=80',
+                fallback: 'https://placehold.co/600x400/FBE6DF/BE4D24?text=Villa+Felina',
+                features: [
+                    'Rascadores multinivel y mirador a jardín de aves',
+                    'Difusores de feromonas relajantes Feliway',
+                    'Cámara nocturna infrarroja y música suave',
+                    'Atención veterinaria especializada en felinos'
+                ]
+            },
+            {
+                id: 'suite-royal',
+                category: 'hospedaje',
+                petTypes: ['Perro', 'Gato', 'Otro'],
+                badge: 'VIP Todo Incluido',
+                title: 'Royal Penthouse Suite',
+                subtitle: 'Máximo lujo y atención exclusiva 1 a 1',
+                price: 55,
+                unit: 'noche',
+                image: 'https://images.unsplash.com/photo-1541599540903-216a46ca1dc0?auto=format&fit=crop&w=800&q=80',
+                fallback: 'https://placehold.co/600x400/EFE7D8/2A2825?text=Royal+Suite',
+                features: [
+                    'Habitación amplia con TV, sofá y climatización',
+                    'Cuidador dedicado y videollamada diaria',
+                    'Baño relajante incluido en estadías +3 noches',
+                    'Monitoreo veterinario y snacks gourmet'
+                ]
+            },
+            {
+                id: 'guarderia-dia',
+                category: 'guarderia',
+                petTypes: ['Perro', 'Otro'],
+                badge: 'Jornada Completa',
+                title: 'Guardería & Club de Juegos',
+                subtitle: 'Diversión y socialización mientras trabajas',
+                price: 22,
+                unit: 'día',
+                image: 'https://images.unsplash.com/photo-1601758228041-f3b2795255f1?auto=format&fit=crop&w=800&q=80',
+                fallback: 'https://placehold.co/600x400/E1EBE4/365241?text=Guarderia+Dia',
+                features: [
+                    'Horario flexible de 7:30 AM a 7:30 PM',
+                    'Piscina de pelotas, circuitos agility y siestas',
+                    'Grupos divididos por tamaño y temperamento',
+                    'Fotos y resumen de actividades al recogerlo'
+                ]
+            },
+            {
+                id: 'spa-grooming',
+                category: 'spa',
+                petTypes: ['Perro', 'Gato'],
+                badge: 'Bienestar Total',
+                title: 'Spa Botánico & Grooming',
+                subtitle: 'Renovación completa sin estrés ni jaulas de secado',
+                price: 30,
+                unit: 'sesión',
+                image: 'https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=800&q=80',
+                fallback: 'https://placehold.co/600x400/FBE6DF/BE4D24?text=Spa+Mascotas',
+                features: [
+                    'Baño con productos orgánicos de avena y lavanda',
+                    'Corte higiénico, limpieza de oídos y uñas',
+                    'Masaje relajante anti-estrés',
+                    'Secado manual silencioso con toallas tibias'
+                ]
+            },
+            {
+                id: 'paseos-aventura',
+                category: 'spa',
+                petTypes: ['Perro'],
+                badge: 'Aire Libre',
+                title: 'Paseos & Aventura Natural',
+                subtitle: 'Caminatas energizantes en parques seguros',
+                price: 16,
+                unit: 'día',
+                image: 'https://images.unsplash.com/photo-1530281700549-e82e7bf110d6?auto=format&fit=crop&w=800&q=80',
+                fallback: 'https://placehold.co/600x400/E1EBE4/365241?text=Paseos',
+                features: [
+                    'Caminata de 60 minutos con rastreo GPS en vivo',
+                    'Hidratación constante y premios saludables',
+                    'Máximo 2 perros por paseador certificado',
+                    'Reporte con ruta recorrida y fotos'
+                ]
+            }
+        ];
+
+        // 2. Testimonios
+        const TESTIMONIALS_DATA = [
+            {
+                owner: 'Camila Mendoza',
+                petName: 'Bruno (Golden Retriever)',
+                petType: 'Perro',
+                rating: 5,
+                text: 'Viajé 10 días por trabajo y ver a Bruno jugando en el jardín desde la cámara me dio una paz increíble. Volvió feliz, limpio y súper consentido.',
+                avatar: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=150&q=80'
+            },
+            {
+                owner: 'Andrés Villalobos',
+                petName: 'Mishi & Copito',
+                petType: 'Gato',
+                rating: 5,
+                text: 'Mis gatos son muy nerviosos fuera de casa, pero la Villa Felina es tan tranquila y silenciosa que al segundo día ya estaban ronroneando con las cuidadoras.',
+                avatar: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=150&q=80'
+            },
+            {
+                owner: 'Valeria Paredes',
+                petName: 'Toby (Beagle)',
+                petType: 'Perro',
+                rating: 5,
+                text: 'La atención veterinaria fue clave porque Toby toma medicación diaria. Fueron puntuales con cada dosis y nos mandaban video cada tarde.',
+                avatar: 'https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=150&q=80'
+            }
+        ];
+
+        // Estado de la aplicación
+        let bookings = [];
+        const STORAGE_KEY = 'huellahotel_bookings_v1';
+
+        // Inicialización al cargar la página
+        document.addEventListener('DOMContentLoaded', () => {
+            initDefaultDates();
+            loadBookingsFromStorage();
+            renderServices('all');
+            renderTestimonials('all');
+            populateServiceSelect();
+            recalculateTotal();
+        });
+
+        // Configurar fechas mínimas (hoy y mañana)
+        function initDefaultDates() {
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 2);
+
+            const formatDate = (d) => d.toISOString().split('T')[0];
+            const todayStr = formatDate(today);
+            const tomorrowStr = formatDate(tomorrow);
+
+            ['qs-checkin', 'bk-checkin'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.min = todayStr;
+                    el.value = todayStr;
+                }
+            });
+
+            ['qs-checkout', 'bk-checkout'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.min = todayStr;
+                    el.value = tomorrowStr;
+                }
+            });
+        }
+
+        // Renderizar tarjetas de servicios
+        function renderServices(categoryFilter = 'all', petFilter = 'all') {
+            const grid = document.getElementById('services-grid');
+            const filtered = SERVICES_DATA.filter(item => {
+                const matchCat = categoryFilter === 'all' || item.category === categoryFilter;
+                const matchPet = petFilter === 'all' || item.petTypes.includes(petFilter);
+                return matchCat && matchPet;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 bg-white rounded-3xl border border-cream-200 glass-card">
+                        <i class="ph-duotone ph-paw-print text-5xl text-sage-500 mb-3"></i>
+                        <h3 class="text-lg font-bold text-charcoal-900">No encontramos planes con ese filtro exacto</h3>
+                        <p class="text-sm text-charcoal-700 mt-1">Prueba seleccionando "Todos" para ver todas nuestras suites disponibles.</p>
+                        <button onclick="filterServices('all')" class="mt-4 px-5 py-2 rounded-xl bg-terracotta-500 text-white text-sm font-bold">Ver todos los planes</button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(service => `
+                <article class="glass-card bg-white rounded-3xl border border-cream-200 overflow-hidden shadow-soft hover:shadow-xl transition-all duration-300 flex flex-col group">
+                    <div class="relative h-56 overflow-hidden">
+                        <img src="${service.image}" alt="${service.title}" onerror="this.src='${service.fallback}'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold bg-white/95 text-charcoal-900 shadow-sm">
+                            ${service.badge}
+                        </span>
+                        <div class="absolute bottom-3 right-3 bg-charcoal-900/85 backdrop-blur-sm text-white px-3.5 py-1.5 rounded-xl">
+                            <span class="font-serif text-xl font-bold">$${service.price}</span>
+                            <span class="text-xs text-cream-200"> / ${service.unit}</span>
+                        </div>
+                    </div>
+
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-6">
+                        <div>
+                            <div class="flex flex-wrap gap-1.5 mb-2">
+                                ${service.petTypes.map(pt => `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-sage-50 text-sage-700">${pt}</span>`).join('')}
+                            </div>
+                            <h3 class="font-serif text-2xl font-bold text-charcoal-900">${service.title}</h3>
+                            <p class="text-xs text-charcoal-700 mt-1">${service.subtitle}</p>
+
+                            <ul class="mt-5 space-y-2.5">
+                                ${service.features.map(feat => `
+                                    <li class="flex items-start gap-2.5 text-sm text-charcoal-700">
+                                        <i class="ph-fill ph-check-circle text-sage-600 text-lg shrink-0 mt-0.5"></i>
+                                        <span>${feat}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+
+                        <button onclick="openBookingModal('${service.id}')" aria-label="Seleccionar ${service.title}" class="w-full py-3.5 px-5 rounded-xl bg-cream-100 hover:bg-terracotta-500 text-charcoal-900 hover:text-white font-bold text-sm transition-colors flex items-center justify-center gap-2">
+                            <span>Seleccionar ${service.title}</span>
+                            <i class="ph-bold ph-arrow-right"></i>
+                        </button>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // Filtros de botones en la sección de Servicios
+        function filterServices(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.className = 'filter-btn active px-4 py-2 rounded-xl text-sm font-semibold bg-charcoal-900 text-white transition-all';
+                } else {
+                    btn.className = 'filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-charcoal-700 hover:bg-cream-200 border border-cream-300 transition-all';
+                }
+            });
+            renderServices(category, 'all');
+        }
+
+        // Manejador del Buscador Rápido del Hero
+        function handleQuickSearch(e) {
+            e.preventDefault();
+            const petType = document.getElementById('qs-pet-type').value;
+            const serviceCat = document.getElementById('qs-service').value;
+            const checkin = document.getElementById('qs-checkin').value;
+            const checkout = document.getElementById('qs-checkout').value;
+
+            // Sincronizar fechas con el modal de reserva
+            if (checkin) document.getElementById('bk-checkin').value = checkin;
+            if (checkout) document.getElementById('bk-checkout').value = checkout;
+            if (petType !== 'all') document.getElementById('bk-pet-species').value = petType;
+
+            // Actualizar botones visuales y renderizar resultados filtrados
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = btn.dataset.filter === serviceCat
+                    ? 'filter-btn active px-4 py-2 rounded-xl text-sm font-semibold bg-charcoal-900 text-white transition-all'
+                    : 'filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-charcoal-700 hover:bg-cream-200 border border-cream-300 transition-all';
+            });
+
+            renderServices(serviceCat, petType);
+            document.getElementById('servicios').scrollIntoView({ behavior: 'smooth' });
+            showToast('Mostrando opciones disponibles según tu búsqueda', 'info');
+        }
+
+        // Renderizar testimonios con filtro
+        function renderTestimonials(petFilter = 'all') {
+            const grid = document.getElementById('testimonials-grid');
+            const list = petFilter === 'all'
+                ? TESTIMONIALS_DATA
+                : TESTIMONIALS_DATA.filter(t => t.petType === petFilter);
+
+            grid.innerHTML = list.map(t => `
+                <div class="glass-card p-7 rounded-3xl border border-sage-100 shadow-soft flex flex-col justify-between space-y-6">
+                    <div>
+                        <div class="flex items-center gap-1 text-amber-400 mb-4">
+                            ${Array(t.rating).fill('<i class="ph-fill ph-star"></i>').join('')}
+                        </div>
+                        <p class="text-charcoal-700 text-sm leading-relaxed italic">"${t.text}"</p>
+                    </div>
+                    <div class="flex items-center gap-3.5 pt-4 border-t border-cream-200">
+                        <img src="${t.avatar}" alt="${t.petName}" onerror="this.src='https://placehold.co/100x100/E1EBE4/365241?text=🐾'" class="w-12 h-12 rounded-full object-cover">
+                        <div>
+                            <h4 class="font-bold text-sm text-charcoal-900">${t.owner}</h4>
+                            <p class="text-xs text-sage-600 font-semibold">${t.petName}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterTestimonials(petType) {
+            document.querySelectorAll('.test-filter-btn').forEach(btn => {
+                btn.className = btnDatasetpet === petType
+                    ? 'test-filter-btn active px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-sage-600 text-white transition-all'
+                    : 'test-filter-btn px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-white text-charcoal-700 border border-sage-200 hover:bg-sage-100 transition-all';
+            });
+            renderTestimonials(petType);
+        }
+
+        // Llenar el selector del modal de reserva
+        function populateServiceSelect() {
+            const select = document.getElementById('bk-service');
+            select.innerHTML = SERVICES_DATA.map(s =>
+                `<option value="${s.id}">${s.title} — $${s.price} / ${s.unit}</option>`
+            ).join('');
+        }
+
+        // Cálculo dinámico de días y precio total en tiempo real
+        function recalculateTotal() {
+            const serviceId = document.getElementById('bk-service').value;
+            const service = SERVICES_DATA.find(s => s.id === serviceId) || SERVICES_DATA[0];
+
+            const checkinInput = document.getElementById('bk-checkin');
+            const checkoutInput = document.getElementById('bk-checkout');
+
+            // Asegurar que checkout no sea menor a checkin
+            if (checkinInput.value) {
+                checkoutInput.min = checkinInput.value;
+                if (checkoutInput.value && checkoutInput.value < checkinInput.value) {
+                    checkoutInput.value = checkinInput.value;
+                }
+            }
+
+            let days = 1;
+            if (checkinInput.value && checkoutInput.value) {
+                const start = new Date(checkinInput.value);
+                const end = new Date(checkoutInput.value);
+                const diffTime = end - start;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                days = diffDays > 0 ? diffDays : 1;
+            }
+
+            const subtotal = service.price * days;
+
+            // Calcular extras seleccionados
+            let extrasTotal = 0;
+            document.querySelectorAll('.extra-checkbox:checked').forEach(cb => {
+                extrasTotal += Number(cb.value);
+            });
+
+            const grandTotal = subtotal + extrasTotal;
+
+            // Actualizar DOM
+            document.getElementById('summary-plan-label').textContent = service.title;
+            document.getElementById('summary-unit-price').textContent = `$${service.price} / ${service.unit}`;
+            document.getElementById('summary-days').textContent = `${days} ${days === 1 ? service.unit : service.unit + 's'}`;
+            document.getElementById('summary-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('summary-extras').textContent = `$${extrasTotal.toFixed(2)}`;
+            document.getElementById('summary-total').textContent = `$${grandTotal.toFixed(2)}`;
+
+            return { service, days, subtotal, extrasTotal, grandTotal };
+        }
+
+        // Abrir y cerrar Modales
+        function openBookingModal(preselectedServiceId = null) {
+            if (preselectedServiceId) {
+                document.getElementById('bk-service').value = preselectedServiceId;
+            }
+            recalculateTotal();
+            document.getElementById('booking-modal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeBookingModal() {
+            document.getElementById('booking-modal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function openMyBookingsModal() {
+            renderBookingsList();
+            document.getElementById('my-bookings-modal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeMyBookingsModal() {
+            document.getElementById('my-bookings-modal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Guardar nueva reserva
+        function submitBooking(e) {
+            e.preventDefault();
+            const calc = recalculateTotal();
+
+            const selectedExtras = [];
+            document.querySelectorAll('.extra-checkbox:checked').forEach(cb => {
+                selectedExtras.push(cb.dataset.name);
+            });
+
+            const newBooking = {
+                id: 'HH-' + Math.floor(100000 + Math.random() * 900000),
+                createdAt: new Date().toLocaleDateString('es-ES'),
+                status: 'Confirmada',
+                serviceTitle: calc.service.title,
+                unit: calc.service.unit,
+                checkin: document.getElementById('bk-checkin').value,
+                checkout: document.getElementById('bk-checkout').value,
+                days: calc.days,
+                petName: document.getElementById('bk-pet-name').value.trim(),
+                petSpecies: document.getElementById('bk-pet-species').value,
+                petBreed: document.getElementById('bk-pet-breed').value.trim() || 'No especificada',
+                petSize: document.getElementById('bk-pet-size').value,
+                petNotes: document.getElementById('bk-pet-notes').value.trim(),
+                ownerName: document.getElementById('bk-owner-name').value.trim(),
+                ownerPhone: document.getElementById('bk-owner-phone').value.trim(),
+                ownerEmail: document.getElementById('bk-owner-email').value.trim(),
+                extras: selectedExtras,
+                total: calc.grandTotal
+            };
+
+            bookings.unshift(newBooking);
+            saveBookingsToStorage();
+            updateBookingsBadge();
+
+            // Resetear campos específicos del formulario
+            document.getElementById('booking-form').reset();
+            initDefaultDates();
+            recalculateTotal();
+
+            closeBookingModal();
+            showToast(`¡Reserva ${newBooking.id} confirmada para ${newBooking.petName}!`, 'success');
+        }
+
+        // Cancelar reserva existente
+        function cancelBooking(bookingId) {
+            const booking = bookings.find(b => b.id === bookingId);
+            if (!booking) return;
+
+            booking.status = 'Cancelada';
+            saveBookingsToStorage();
+            updateBookingsBadge();
+            renderBookingsList();
+            showToast(`La reserva ${bookingId} ha sido cancelada.`, 'warning');
+        }
+
+        // Renderizar lista en "Mis Reservas"
+        function renderBookingsList() {
+            const container = document.getElementById('bookings-list-container');
+
+            if (bookings.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4">
+                        <div class="w-16 h-16 rounded-2xl bg-cream-200 text-charcoal-700 flex items-center justify-center mx-auto mb-4">
+                            <i class="ph-duotone ph-calendar-blank text-3xl"></i>
+                        </div>
+                        <h4 class="font-serif text-xl font-bold text-charcoal-900">Aún no tienes reservas</h4>
+                        <p class="text-sm text-charcoal-700 mt-1 max-w-sm mx-auto">Agenda la primera estadía o día de spa para tu mascota y aparecerá aquí.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = bookings.map(b => {
+                const isCancelled = b.status === 'Cancelada';
+                return `
+                <div class="glass-card bg-white p-5 rounded-2xl border ${isCancelled ? 'border-cream-200 opacity-70' : 'border-sage-200'} shadow-sm space-y-4">
+                    <div class="flex flex-wrap justify-between items-start gap-2 border-b border-cream-100 pb-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-md bg-cream-100 text-charcoal-800">${b.id}</span>
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isCancelled ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">
+                                    ${b.status}
+                                </span>
+                            </div>
+                            <h4 class="font-serif text-lg font-bold text-charcoal-900 mt-1">${b.petName} <span class="text-sm font-sans font-normal text-charcoal-700">(${b.petSpecies} • ${b.petSize})</span></h4>
+                        </div>
+                        <div class="text-right">
+                            <span class="font-serif text-xl font-bold text-terracotta-600">$${b.total.toFixed(2)}</span>
+                            <span class="block text-[11px] text-charcoal-700">${b.days} ${b.days === 1 ? b.unit : b.unit + 's'}</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-charcoal-700">
+                        <div class="bg-cream-50 p-3 rounded-xl">
+                            <span class="font-bold text-charcoal-900 block mb-0.5">Plan & Fechas</span>
+                            <p>${b.serviceTitle}</p>
+                            <p class="mt-0.5 font-medium text-sage-700"><i class="ph-bold ph-calendar"></i> ${b.checkin} al ${b.checkout}</p>
+                        </div>
+                        <div class="bg-cream-50 p-3 rounded-xl">
+                            <span class="font-bold text-charcoal-900 block mb-0.5">Responsable</span>
+                            <p>${b.ownerName} • ${b.ownerPhone}</p>
+                            <p class="truncate text-charcoal-700">${b.ownerEmail}</p>
+                        </div>
+                    </div>
+
+                    ${b.extras && b.extras.length > 0 ? `
+                        <div class="flex flex-wrap gap-1.5">
+                            ${b.extras.map(ex => `<span class="text-[11px] px-2.5 py-1 rounded-lg bg-terracotta-50 text-terracotta-600 font-semibold">+ ${ex}</span>`).join('')}
+                        </div>
+                    ` : ''}
+
+                    ${b.petNotes ? `<p class="text-xs text-charcoal-700 bg-amber-50/70 px-3 py-2 rounded-lg border border-amber-100"><strong>Notas:</strong> ${b.petNotes}</p>` : ''}
+
+                    ${!isCancelled ? `
+                        <div class="flex justify-end pt-1">
+                            <button onclick="cancelBooking('${b.id}')" class="text-xs font-bold text-red-600 hover:text-red-700 hover:bg-red-50 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1">
+                                <i class="ph-bold ph-x-circle"></i> Cancelar reserva
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `}).join('');
+        }
+
+        // Persistencia en localStorage
+        function saveBookingsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+            } catch (err) {
+                console.error('No se pudo guardar en localStorage', err);
+            }
+        }
+
+        function loadBookingsFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    bookings = JSON.parse(raw);
+                }
+            } catch (err) {
+                bookings = [];
+            }
+            updateBookingsBadge();
+        }
+
+        function updateBookingsBadge() {
+            const activeCount = bookings.filter(b => b.status === 'Confirmada').length;
+            document.getElementById('bookings-badge').textContent = activeCount;
+        }
+
+        // Sistema de notificaciones Toast elegantes
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const styles = {
+                success: 'bg-sage-700 text-white border-sage-500',
+                info: 'bg-charcoal-900 text-white border-charcoal-700',
+                warning: 'bg-terracotta-600 text-white border-terracotta-400'
+            };
+
+            const icons = {
+                success: 'ph-check-circle',
+                info: 'ph-info',
+                warning: 'ph-warning-circle'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-xl border ${styles[type]} transform transition-all duration-300 translate-y-4 opacity-0`;
+            toast.innerHTML = `
+                <i class="ph-fill ${icons[type]} text-xl shrink-0"></i>
+                <p class="text-sm font-medium leading-snug">${message}</p>
+            `;
+
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
